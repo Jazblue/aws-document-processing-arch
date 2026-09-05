@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600">
+  <style>
+    .bucket { fill: #e6e6fa; stroke: #333; stroke-width: 2; rx: 8; }
+    .lambda { fill: #ffecd2; stroke: #333; stroke-width: 2; }
+    .textract { fill: #d4e6f1; stroke: #333; stroke-width: 2; }
+    .dynamo { fill: #e6e6fa; stroke: #333; stroke-width: 2; }
+    .cognito { fill: #ffe6e6; stroke: #333; stroke-width: 2; }
+    .apigateway { fill: #e6e6fa; stroke: #333; stroke-width: 2; }
+    .cloudfront { fill: #e6e6fa; stroke: #333; stroke-width: 2; }
+    .waf { fill: #ffe6e6; stroke: #333; stroke-width: 2; }
+    .arrow { fill: none; stroke: #333; stroke-width: 2; marker-end: url(#arrowhead) }
+    .label { font-family: sans-serif; font-size: 12px; fill: #333; }
+  </style>
+  <defs>
+    <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#333"/>
+    </marker>
+  </defs>
+  
+  <!-- User Frontend -->
+  <g transform="translate(50, 50)">
+    <text class="label" x="0" y="20">Web Browser</text>
+    <text class="label" x="0" y="40">HTTPS → CloudFront</text>
+  </g>
+  
+  <!-- CloudFront -->
+  <g transform="translate(200, 50)">
+    <polygon class="cloudfront" points="0,0 100,0 100,50 0,50"/>
+    <text class="label" x="50" y="25">CloudFront</text>
+  </g>
+  
+  <!-- Cognito -->
+  <g transform="translate(350, 50)">
+    <polygon class="cognito" points="0,0 120,0 120,60 0,60"/>
+    <text class="label" x="60" y="30">Cognito<br/>Auth UI</text>
+  </g>
+  
+  <!-- API Gateway -->
+  <g transform="translate(550, 50)">
+    <polygon class="apigateway" points="0,0 130,0 130,70 0,70"/>
+    <text class="label" x="65" y="35">API Gateway</text>
+  </g>
+  
+  <!-- Control Plane -->
+  <g transform="translate(200, 150)">
+    <text class="label" x="0" y="20">Control Plane</text>
+  </g>
+  
+  <!-- Lambda -->
+  <g transform="translate(200, 200)">
+    <ellipse class="lambda" cx="60" cy="35" rx="60" ry="25"/>
+    <text class="label" x="60" y="50">Lambda</text>
+  </g>
+  
+  <!-- S3 Input Bucket -->
+  <g transform="translate(200, 300)">
+    <rect class="bucket" width="120" height="80" rx="8"/>
+    <text class="label" x="60" y="50">doc‑input<br/>S3 Bucket</text>
+  </g>
+  
+  <!-- S3 Output Bucket -->
+  <g transform="translate(500, 300)">
+    <rect class="bucket" width="120" height="80" rx="8"/>
+    <text class="label" x="60" y="50">doc‑output<br/>S3 Bucket</text>
+  </g>
+  
+  <!-- Textract -->
+  <g transform="translate(200, 400)">
+    <rect class="textract" width="150" height="80" rx="8"/>
+    <text class="label" x="75" y="50">Amazon<br/>Textract</text>
+  </g>
+  
+  <!-- DynamoDB -->
+  <g transform="translate(500, 400)">
+    <ellipse class="dynamo" cx="70" cy="40" rx="70" ry="30"/>
+    <text class="label" x="70" y="65">DynamoDB<br/>Documents Table</text>
+  </g>
+  
+  <!-- Arrows -->
+  <!-- Browser → CloudFront -->
+  <path class="arrow" d="M150,50 L200,50"/>
+  <!-- CloudFront → Cognito -->
+  <path class="arrow" d="M250,50 L350,50"/>
+  <!-- Cognito → User -->
+  <path class="arrow" d="M420,70 L420,50"/>
+  <!-- Cognito → API GW -->
+  <path class="arrow" d="M420,90 L550,90"/>
+  <!-- API GW → Lambda -->
+  <path class="arrow" d="M630,95 L630,200"/>
+  <!-- Lambda → S3 Input (event) -->
+  <path class="arrow" d="M260,250 L260,300"/>
+  <!-- S3 Input → Lambda (event) already shown via event notification -->
+  <!-- Lambda → Textract -->
+  <path class="arrow" d="M260,215 L260,400"/>
+  <!-- Textract → Lambda (result) -->
+  <path class="arrow" d="M335,440 L260,440"/>
+  <!-- Lambda → DynamoDB -->
+  <path class="arrow" d="M260,260 L260,405"/>
+  <!-- Lambda → S3 Output -->
+  <path class="arrow" d="M260,280 L500,300"/>
+  <!-- DynamoDB → API GW (query) -->
+  <path class="arrow" d="M570,405 L570,95"/>
+  <!-- API GW → Frontend (status) -->
+  <path class="arrow" d="M680,70 L750,70"/>
+  
+</svg>
