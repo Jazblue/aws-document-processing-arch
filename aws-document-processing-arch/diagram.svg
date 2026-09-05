@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 650">
+  <style>
+    .bucket { fill: #e6e6fa; stroke: #333; stroke-width: 2; rx: 8; }
+    .lambda { fill: #ffecd2; stroke: #333; stroke-width: 2; }
+    .textract { fill: #d4e6f1; stroke: #333; stroke-width: 2; }
+    .dynamo { fill: #e6e6fa; stroke: #333; stroke-width: 2; }
+    .cognito { fill: #ffe6e6; stroke: #333; stroke-width: 2; }
+    .apigateway { fill: #e6e6fa; stroke: #333; stroke-width: 2; }
+    .cloudfront { fill: #e6e6fa; stroke: #333; stroke-width: 2; }
+    .arrow { fill: none; stroke: #333; stroke-width: 2; marker-end: url(#arrowhead) }
+    .label { font-family: sans-serif; font-size: 13px; fill: #333; text-anchor: middle; font-weight: 600; }
+    .label-sm { font-family: sans-serif; font-size: 11px; fill: #555; text-anchor: middle; }
+    .section-title { font-family: sans-serif; font-size: 14px; fill: #2c3e50; font-weight: bold; text-anchor: middle; }
+    .legend-label { font-family: sans-serif; font-size: 11px; fill: #333; text-anchor: start; dominant-baseline: middle; }
+  </style>
+  <defs>
+    <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#333"/>
+    </marker>
+  </defs>
+
+  <!-- Title -->
+  <text class="section-title" x="400" y="25">AWS Document Processing SaaS Architecture</text>
+
+  <!-- User Frontend (Top) -->
+  <text class="label" x="400" y="50">Web Browser (HTTPS)</text>
+
+  <!-- CloudFront / Cognito / API Gateway Row - shapes only, labels BELOW -->
+  <!-- CloudFront: x=100, y=70, w=150, h=50 -->
+  <rect class="cloudfront" x="100" y="70" width="150" height="50" rx="4"/>
+  <text class="label" x="175" y="135">CloudFront</text>
+  <text class="label-sm" x="175" y="150">CDN + WAF</text>
+
+  <!-- Cognito: x=300, y=70, w=150, h=50 -->
+  <rect class="cognito" x="300" y="70" width="150" height="50" rx="4"/>
+  <text class="label" x="375" y="135">Cognito</text>
+  <text class="label-sm" x="375" y="150">Auth UI + JWT</text>
+
+  <!-- API Gateway: x=500, y=70, w=150, h=50 -->
+  <rect class="apigateway" x="500" y="70" width="150" height="50" rx="4"/>
+  <text class="label" x="575" y="135">API Gateway</text>
+  <text class="label-sm" x="575" y="150">REST API</text>
+
+  <!-- Arrows between top row -->
+  <path class="arrow" d="M250,95 L300,95"/>
+  <path class="arrow" d="M450,95 L500,95"/>
+
+  <!-- Browser → CloudFront -->
+  <path class="arrow" d="M400,55 L175,70"/>
+
+  <!-- Control Plane Label -->
+  <text class="section-title" x="100" y="195">Control Plane</text>
+
+  <!-- Lambda: ellipse cx=175, cy=250, rx=80, ry=35 -->
+  <ellipse class="lambda" cx="175" cy="250" rx="80" ry="35"/>
+  <text class="label" x="175" y="305">Lambda Orchestrator</text>
+
+  <!-- S3 Input Bucket: x=50, y=350, w=160, h=80 -->
+  <rect class="bucket" x="50" y="350" width="160" height="80" rx="8"/>
+  <text class="label" x="130" y="445">doc-input</text>
+  <text class="label-sm" x="130" y="460">S3 Bucket</text>
+
+  <!-- S3 Output Bucket: x=580, y=350, w=160, h=80 -->
+  <rect class="bucket" x="580" y="350" width="160" height="80" rx="8"/>
+  <text class="label" x="660" y="445">doc-output</text>
+  <text class="label-sm" x="660" y="460">S3 Bucket (optional)</text>
+
+  <!-- Textract: x=50, y=480, w=160, h=80 -->
+  <rect class="textract" x="50" y="480" width="160" height="80" rx="8"/>
+  <text class="label" x="130" y="575">Amazon Textract</text>
+
+  <!-- DynamoDB: ellipse cx=660, cy=520, rx=80, ry=35 -->
+  <ellipse class="dynamo" cx="660" cy="520" rx="80" ry="35"/>
+  <text class="label" x="660" y="575">DynamoDB</text>
+  <text class="label-sm" x="660" y="590">Documents Table</text>
+
+  <!-- Arrows: Lambda → services -->
+  <!-- Lambda → S3 Input (event) -->
+  <path class="arrow" d="M175,285 L130,350" stroke-dasharray="5,5"/>
+  <text class="label-sm" x="150" y="315">S3 PUT event</text>
+
+  <!-- Lambda → Textract -->
+  <path class="arrow" d="M175,285 L130,480"/>
+
+  <!-- Lambda → DynamoDB -->
+  <path class="arrow" d="M255,250 L580,520"/>
+
+  <!-- Lambda → S3 Output -->
+  <path class="arrow" d="M255,270 L580,390"/>
+
+  <!-- Textract → Lambda (async) -->
+  <path class="arrow" d="M130,520 L130,540 L175,540 L175,285" stroke-dasharray="5,5"/>
+  <text class="label-sm" x="100" y="535">async result</text>
+
+  <!-- DynamoDB → API Gateway (query) -->
+  <path class="arrow" d="M660,485 L660,120" stroke-dasharray="5,5"/>
+  <text class="label-sm" x="680" y="300">GET /status</text>
+
+  <!-- API Gateway → Frontend (polling) -->
+  <path class="arrow" d="M500,95 L400,95 L400,55" stroke-dasharray="5,5"/>
+
+  <!-- API Gateway → Lambda -->
+  <path class="arrow" d="M575,120 L575,215 L175,215"/>
+
+  <!-- Legend -->
+  <g transform="translate(40, 610)">
+    <rect class="bucket" x="0" y="0" width="20" height="15" rx="2"/>
+    <text class="legend-label" x="25" y="7.5">S3 Buckets</text>
+    <ellipse class="lambda" cx="130" cy="7.5" rx="30" ry="7.5"/>
+    <text class="legend-label" x="165" y="7.5">Lambda</text>
+    <rect class="textract" x="230" y="0" width="60" height="15" rx="2"/>
+    <text class="legend-label" x="295" y="7.5">Textract</text>
+    <ellipse class="dynamo" cx="380" cy="7.5" rx="30" ry="7.5"/>
+    <text class="legend-label" x="415" y="7.5">DynamoDB</text>
+    <rect class="cognito" x="500" y="0" width="50" height="15" rx="2"/>
+    <text class="legend-label" x="555" y="7.5">Cognito</text>
+    <rect class="apigateway" x="620" y="0" width="60" height="15" rx="2"/>
+    <text class="legend-label" x="685" y="7.5">API Gateway</text>
+    <rect class="cloudfront" x="760" y="0" width="60" height="15" rx="2"/>
+    <text class="legend-label" x="825" y="7.5">CloudFront</text>
+  </g>
+
+</svg>
