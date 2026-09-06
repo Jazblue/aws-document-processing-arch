@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AWS Document‑Processing SaaS Architecture</title>
+  <style>
+    body {font-family: Arial, sans-serif; line-height: 1.6; max-width: 900px; margin: 40px auto; padding: 0 20px; color: #333;}
+    h1, h2, h3 {color: #2c3e50;}
+    pre {background: #f8f8f8; padding: 10px; border-radius: 5px; overflow-x: auto;}
+    code {font-family: Consolas, Monaco, "Courier New", monospace; background: #e8e8e8; padding: 2px 4px; border-radius: 3px;}
+    .svg-container {text-align: center; margin: 20px 0;}
+    img {max-width: 100%; height: auto;}
+    nav {background: #2c3e50; color: #fff; padding: 10px; border-radius: 5px; margin-bottom: 20px;}
+    nav a {color: #ecf0f1; margin-right: 15px; text-decoration: none;}
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="#overview">Overview</a>
+    <a href="#data-flow">Data Flow</a>
+    <a href="#iam">IAM Design</a>
+    <a href="#costs">Costs</a>
+    <a href="#dr">DR Strategy</a>
+    <a href="#weaknesses">Weaknesses</a>
+  </nav>
+
+  <h1>AWS Document‑Processing SaaS Architecture</h1>
+  <p><strong>Senior AWS Solutions‑Architect design</strong> for a production document‑processing SaaS that accepts PDF uploads, authenticates users, processes documents with AI, stores results, provides a web dashboard, and handles failures.</p>
+
+  <section id="overview">
+    <h2>Architecture Overview</h2>
+    <div class="svg-container">
+      <img src="diagram.svg" alt="Architecture Diagram">
+    </div>
+    <p>The diagram above illustrates the end‑to‑end flow:</p>
+    <ul>
+      <li>Users sign‑up/sign‑in via <strong>Amazon Cognito</strong>.</li>
+      <li>PDFs are uploaded directly to <strong>S3</strong> via pre‑signed URLs.</li>
+      <li>An <strong>AWS Lambda</strong> function is triggered by the S3 PUT event.</li>
+      <lambda invokes <strong>Amazon Textract</strong> (or a SageMaker endpoint) for data extraction.</li>
+      <li>Results are stored in <strong>DynamoDB</strong> and a processed copy is written back to <strong>S3</strong>.</li>
+      <li>The frontend polls <strong>API Gateway</strong> for status/results, served via <strong>CloudFront</strong>.</li>
+    </ul>
+  </section>
+
+  <section id="data-flow">
+    <h2>Detailed Data Flow</h2>
+    <ol>
+      <li>User signs up/logs in → Cognito issues JWT/ID token.</li>
+      <li>User uploads PDF → Browser uploads directly to <code>doc‑input</code> bucket via pre‑signed URL (S3 POST).</li>
+      <li>S3 PUT event triggers <strong>Lambda</strong>.</li>
+      <li>Lambda validates token using Cognito authorizer; returns 401 if invalid.</li>
+      <li>Lambda calls Textract (or SageMaker) on the PDF.</li>
+      <li>Lambda stores metadata & extracted JSON in <strong>DynamoDB</strong> (<code>Documents</code> table).</li>
+      <li>Lambda writes processed output to <code>doc‑output</code> bucket (optional).</li>
+      <li>Front‑end polls <code>GET /status/{id}</code> (or receives via WebSocket/EventBridge) for processing status.</li>
+      <li>Dashboard renders results from DynamoDB, served via <strong>CloudFront</strong>.</li>
+    </ol>
+  </section>
+
+  <section id="iam">
+    <h2>IAM (Least‑Privilege)</h2>
+    <h3>Cognito Authenticated Role</h3>
+    <pre>
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    { "Effect": "Allow", "Action": ["s3:GetObject","s3:PutObject"], "Resource": "arn:aws:s3:::doc-input/*" },
+    { "Effect": "Allow", "Action": ["s3:PutObject"], "Resource": "arn:aws:s3:::doc-output/*" },
+    { "Effect": "Allow", "Action": ["dynamodb:PutItem","dynamodb:UpdateItem"], "Resource": "arn:aws:dynamodb:us-east-1:123456789012:table/Documents" }
+  ]
+}
+</pre>
+    <h3>Lambda Execution Role</h3>
+    <pre>
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    { "Effect": "Allow", "Action": ["s3:GetObject","s3:PutObject"], "Resource": ["arn:aws:s3:::doc-input","arn:aws:s3:::doc-output"] },
+    { "Effect": "Allow", "Action": ["textract:DetectDocumentText","textract:AnalyzeDocument"], "Resource": "*" },
+    { "Effect": "Allow", "Action": ["dynamodb:*"], "Resource": "arn:aws:dynamodb:us-east-1:123456789012:table/Documents" },
+    { "Effect": "Allow", "Action": ["logs:CreateLogGroup","logs:CreateLogStream","logs:PutLogEvents"], "Resource": "arn:aws:logs:us-east-1:123456789012:*" }
+  ]
+}
+</pre>
+  </section>
+
+  <section id="costs">
+    <h2>Estimated Monthly Cost (US‑East‑1, 1 k new users/mo, 5 MB avg PDF)</h2>
+    <table style="width:100%; border-collapse:collapse;">
+      <tr><th>Service</th><th>Monthly Cost</th></tr>
+      <tr><td>S3 Storage + Requests</td><td>$0.14</td></tr>
+      <tr><td>CloudFront Data Transfer</td><td>$0.43</td></tr>
+      <tr><td>Cognito MAU</td><td>$0.01</td></tr>
+      <tr><td>API Gateway</td><td>$0.05</td></tr>
+      <tr><td>Lambda invocations</td><td>$0.30</td></tr>
+      <tr><td>Textract (10 k pages)</td><td>$0.06</td></tr>
+      <tr><td>DynamoDB (25 GB, 5 k writes/10 k reads)</td><td>$7.50</td></tr>
+      <tr><td>WAF + GuardDuty</td><td>$22.50</td></tr>
+      <tr><td><strong>Total</strong></td><td><strong>≈ $30 / month</strong></td></tr>
+    </table>
+    <p><em>Costs scale linearly with volume; budget alerts recommended.</em></p>
+  </section>
+
+  <section id="dr">
+    <h2>Disaster‑Recovery Strategy</h2>
+    <table style="width:100%; border-collapse:collapse;">
+      <tr><th>Failure Mode</th><th>DR Action</th><th>RTO</th><th>RPO</th></tr>
+      <tr><td>Region outage</td><td>Cross‑region replica (S3, DynamoDB Global Tables, CloudFront) + Route 53 latency‑based routing</td><td><15 min</td><td><5 min (eventual consistency)</td></tr>
+      <tr><td>Data corruption/delete</td><td>S3 Versioning + Object Lock; DynamoDB point‑in‑time recovery (35 day window)</td><td><1 h</td><td>Near‑zero</td></tr>
+      <tr><td>Lambda/API outage</td><td>Provisioned concurrency + SQS‑triggered retries</td><td><5 min</td><td>Same as last successful run</td></tr>
+    </table>
+    <p><em>Run a full failover drill quarterly.</em></p>
+  </section>
+
+  <section id="weaknesses">
+    <h2>Known Weaknesses (5)</h2>
+    <ol>
+      <li><strong>Textract / SageMaker cost scaling</strong> – per‑page pricing can explode under high volume. <em>Mitigation:</em> user quotas, SQS batch processing, budget alerts.</li>
+      <li><strong>Lambda 15‑minute timeout</strong> – large PDFs may exceed the limit. <em>Mitigation:</em> Step Functions + Fargate, or pre‑split PDFs.</li>
+      <li><strong>API Gateway single point of failure</strong> – DDoS or mis‑configured WAF can throttle all traffic. <em>Mitigation:</em> CloudFront in front of API Gateway, regional endpoints, circuit‑breaker patterns.</li>
+      <li><strong>IAM over‑privilege across tenants</strong> – shared buckets/tables risk cross‑tenant data leakage. <em>Mitigation:</em> tenant‑specific prefixes, resource‑based policies with <code>aws:username</code> conditions, SCPs.</li>
+      <li><strong>No built‑in AI output quality validation</strong> – raw Textract JSON stored, no confidence scoring or human‑in‑the‑loop. <em>Mitigation:</em> add Step Functions “Review” state routing low‑confidence extractions to Ground Truth or manual UI; store <code>confidenceScore</code> in DynamoDB.</li>
+    </ol>
+  </section>
+
+  <footer style="margin-top:40px; font-size:0.9em; color:#777;">
+    <p>Generated from a senior AWS Solutions‑Architect design. Repository: <a href="https://github.com/Jazblue/aws-document-processing-arch">https://github.com/Jazblue/aws-document-processing-arch</a></p>
+  </footer>
+</body>
+</html>
