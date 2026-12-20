@@ -62,7 +62,7 @@ resource "aws_cognito_user_pool" "docs_pool" {
 resource "aws_cognito_user_pool_client" "docs_client" {
   user_pool_id = aws_cognito_user_pool.docs_pool.id
   name         = "docs-client-${random_id.suffix.hex}"
-  explicit_auth_flows = ["ALLOW_USER_SRP_AUTH", "ALLOW_REFRESH_TOKEN_AUTH", "ALLOW_USER_PASSWORD_AUTH]
+  explicit_auth_flows = ["ALLOW_USER_SRP_AUTH", "ALLOW_REFRESH_TOKEN_AUTH", "ALLOW_USER_PASSWORD_AUTH"]
   generate_secret = true
 }
 
