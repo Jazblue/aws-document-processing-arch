@@ -5,11 +5,19 @@ terraform {
       source  = "hashicorp/aws"
       version = "~> 5.0"
     }
+    random = {
+      source  = "hashicorp/random"
+      version = "~> 3.0"
+    }
   }
 }
 
 provider "aws" {
   region = "us-east-1"
+}
+
+resource "random_id" "suffix" {
+  byte_length = 4
 }
 
 # S3 Buckets for PDF storage
