@@ -12,6 +12,12 @@ terraform {
   }
 }
 
+variable "aws_region" {
+  description = "AWS region for the document processing stack"
+  type        = string
+  default     = "us-east-1"
+}
+
 provider "aws" {
   region = "us-east-1"
 }
