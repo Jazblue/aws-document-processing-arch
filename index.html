@@ -38,7 +38,7 @@
       <li>Users sign‑up/sign‑in via <strong>Amazon Cognito</strong>.</li>
       <li>PDFs are uploaded directly to <strong>S3</strong> via pre‑signed URLs.</li>
       <li>An <strong>AWS Lambda</strong> function is triggered by the S3 PUT event.</li>
-      <lambda invokes <strong>Amazon Textract</strong> (or a SageMaker endpoint) for data extraction.</li>
+      <li>Lambda invokes <strong>Amazon Textract</strong> (or a SageMaker endpoint) for data extraction.</li>
       <li>Results are stored in <strong>DynamoDB</strong> and a processed copy is written back to <strong>S3</strong>.</li>
       <li>The frontend polls <strong>API Gateway</strong> for status/results, served via <strong>CloudFront</strong>.</li>
     </ul>
