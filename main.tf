@@ -75,6 +75,15 @@ resource "aws_cognito_user_pool_client" "docs_client" {
 }
 
 # API Gateway with Cognito authorizer
+resource "aws_api_gateway_authorizer" "cognito" {
+  name               = "cognito-authorizer-${random_id.suffix.hex}"
+  type               = "COGNITO_USER_POOLS"
+  identity_source    = "$request.header.Authorization"
+  provider_arns = [
+    "arn:aws:apigateway:us-east-1:cognito-userpool::/userpools/${aws_cognito_user_pool.docs_pool.id}/providers/Server"
+  ]
+}
+
 resource "aws_api_gateway_rest_api" "docs_api" {
   name          = "docs-api-${random_id.suffix.hex}"
   description   = "Document Processing SaaS API"
